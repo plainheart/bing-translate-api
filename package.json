@@ -21,7 +21,6 @@
   ],
   "files": [
     "src",
-    "test",
     "index.d.ts",
     "!*.local",
     "!*.local.*"
