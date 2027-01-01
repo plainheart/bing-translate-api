@@ -33,8 +33,9 @@ const TRANSLATE_WEBSITE = TRANSLATE_API_ROOT + config.websiteEndpoint
 const TRANSLATE_API = TRANSLATE_API_ROOT + config.translateEndpoint
 const TRANSLATE_API_SPELL_CHECK = TRANSLATE_API_ROOT + config.spellCheckEndpoint
 
-// PENDING: make it configurable?
+// PENDING: configurable?
 const MAX_RETRY_COUNT = 3
+const REQUEST_TIMEOUT = 10e3 // 10 seconds
 
 /**
  * @type {GlobalConfig | undefined}
@@ -77,6 +78,7 @@ async function fetchGlobalConfig(userAgent, proxyAgents) {
     const { body, request: { redirects: [redirectUrl] } } = await got.get(
       replaceSubdomain(TRANSLATE_WEBSITE, subdomain),
       {
+        timeout: REQUEST_TIMEOUT,
         headers: {
           'user-agent': userAgent || config.userAgent
         },
@@ -314,6 +316,7 @@ async function translate(text, from, to, correct, raw, userAgent, proxyAgents) {
 
   let { body, headers } = await wrapRequest(
     got.post(requestURL, {
+      timeout: REQUEST_TIMEOUT,
       headers: requestHeaders,
       // got will set CONTENT_TYPE as `application/x-www-form-urlencoded`
       form: requestBody,
@@ -350,6 +353,7 @@ async function translate(text, from, to, correct, raw, userAgent, proxyAgents) {
 
     const gdRes = await wrapRequest(
       got.post(requestURL, {
+        timeout: REQUEST_TIMEOUT,
         headers: requestHeaders,
         form: requestBody,
         responseType: 'json',
@@ -383,6 +387,7 @@ async function translate(text, from, to, correct, raw, userAgent, proxyAgents) {
 
       const { body } = await wrapRequest(
         got.post(requestURL, {
+          timeout: REQUEST_TIMEOUT,
           headers: requestHeaders,
           form: requestBody,
           responseType: 'json',

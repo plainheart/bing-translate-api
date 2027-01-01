@@ -20,6 +20,9 @@ const API_AZURE_TRANSLATE = 'https://api.cognitive.microsofttranslator.com/trans
 const NOTRANSLATE_RE = /<([a-zA-Z][\w:-]*)((?:\s[^>]*)?\sclass\s*=\s*(["'])(?:(?!\3).)*\bnotranslate\b(?:(?!\3).)*\3[^>]*)>([\s\S]*?)<\/\1\s*>/gi
 const NOTRANSLATE_PLACEHOLDER_RE = /\[\[NT(\d+)\]\]/g
 
+// Default request timeout (in milliseconds). Can be overridden via `gotOptions`
+const REQUEST_TIMEOUT = 10e3
+
 /**
  * @param {string} html
  * @returns {{ masked: string, parts: string[] }}
@@ -74,6 +77,8 @@ async function translateViaEdge(text, from, to, options) {
       'User-Agent': options.userAgent || DEFAULT_USER_AGENT,
       ...gotHeaders
     },
+    timeout: REQUEST_TIMEOUT,
+    http2: true,
     ...gotOptions
   })
 
@@ -120,6 +125,8 @@ async function translateViaAzure(text, from, to, options) {
       ...(options.authenticationHeaders || {}),
       ...gotHeaders
     },
+    timeout: REQUEST_TIMEOUT,
+    http2: true,
     ...gotOptions
   })
   return body
