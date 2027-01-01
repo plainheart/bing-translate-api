@@ -62,25 +62,26 @@ async function translateViaEdge(text, from, to, options) {
   const masks = isHtml ? text.map(maskNoTranslate) : null
   const payload = masks ? masks.map(m => m.masked) : text
 
-  /** @type {CancelableRequest<Response<MET.MetTranslationResult[]>>} */
-  const { body: results } = await got.post(API_EDGE_TRANSLATE, {
-    searchParams: new URLSearchParams([
-      ...to.map(toLang => ['to', toLang]),
-      ...Object.entries({
-        from,
-        isEnterpriseClient: 'false'
-      }).filter(([_, val]) => val != null && val !== '')
-    ]),
-    json: payload,
-    responseType: 'json',
-    headers: {
-      'User-Agent': options.userAgent || DEFAULT_USER_AGENT,
-      ...gotHeaders
-    },
-    timeout: REQUEST_TIMEOUT,
-    http2: true,
-    ...gotOptions
-  })
+  const { body: results } = await /** @type {CancelableRequest<Response<MET.MetTranslationResult[]>>} */ (
+    got.post(API_EDGE_TRANSLATE, {
+      searchParams: new URLSearchParams([
+        ...to.map(toLang => ['to', toLang]),
+        ...Object.entries({
+          from,
+          isEnterpriseClient: 'false'
+        }).filter(([_, val]) => val != null && val !== '')
+      ]),
+      json: payload,
+      responseType: 'json',
+      headers: {
+        'User-Agent': options.userAgent || DEFAULT_USER_AGENT,
+        ...gotHeaders
+      },
+      timeout: REQUEST_TIMEOUT,
+      http2: true,
+      ...gotOptions
+    })
+  )
 
   if (masks) {
     for (let i = 0, len = results.length; i < len; i++) {
@@ -106,29 +107,31 @@ async function translateViaAzure(text, from, to, options) {
   const gotHeaders = gotOptions.headers || {}
   delete gotOptions.headers
 
-  /** @type {CancelableRequest<Response<MET.MetTranslationResult[]>>} */
-  const { body } = await got.post(API_AZURE_TRANSLATE, {
-    searchParams: new URLSearchParams([
-      ...to.map(toLang => ['to', toLang]),
-      ...Object.entries({
-        'api-version': '3.0',
-        from,
-        // See https://learn.microsoft.com/azure/ai-services/translator/reference/v3-0-translate#optional-parameters
-        ...(options.translateOptions || {})
-      }).filter(([_, val]) => val != null && val !== '')
-    ]),
-    json: text.map(txt => ({ Text: txt })),
-    responseType: 'json',
-    headers: {
-      'User-Agent': options.userAgent || DEFAULT_USER_AGENT,
-      // See https://learn.microsoft.com/azure/ai-services/translator/reference/v3-0-reference#authentication
-      ...(options.authenticationHeaders || {}),
-      ...gotHeaders
-    },
-    timeout: REQUEST_TIMEOUT,
-    http2: true,
-    ...gotOptions
-  })
+  const { body } = await
+    /** @type {CancelableRequest<Response<MET.MetTranslationResult[]>>} */ (
+    got.post(API_AZURE_TRANSLATE, {
+      searchParams: new URLSearchParams([
+        ...to.map(toLang => ['to', toLang]),
+        ...Object.entries({
+          'api-version': '3.0',
+          from,
+          // See https://learn.microsoft.com/azure/ai-services/translator/reference/v3-0-translate#optional-parameters
+          ...(options.translateOptions || {})
+        }).filter(([_, val]) => val != null && val !== '')
+      ]),
+      json: text.map(txt => ({ Text: txt })),
+      responseType: 'json',
+      headers: {
+        'User-Agent': options.userAgent || DEFAULT_USER_AGENT,
+        // See https://learn.microsoft.com/azure/ai-services/translator/reference/v3-0-reference#authentication
+        ...(options.authenticationHeaders || {}),
+        ...gotHeaders
+      },
+      timeout: REQUEST_TIMEOUT,
+      http2: true,
+      ...gotOptions
+    })
+  )
   return body
 }
 
