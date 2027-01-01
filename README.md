@@ -126,7 +126,7 @@ Set [agents](https://github.com/sindresorhus/got/blob/main/documentation/tips.md
 
 ## License
 
-MIT &copy; 2021-2026 [plainheart](https://github.com/plainheart).
+MIT &copy; 2021-2027 [plainheart](https://github.com/plainheart).
 
 ## Thanks
 
